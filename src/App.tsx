@@ -1,545 +1,525 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import {
-  ArrowRight, ArrowUp, Bathtub, Bed, Buildings, CaretDown, Check, CheckCircle,
-  Envelope, Globe, House, Key, List, MagnifyingGlass, MapPin, Palette, PencilRuler,
-  Phone, Quotes, Ruler, ShieldCheck, Sparkle, Star, Users, WarningCircle, X,
-  Compass, Camera, ChatCircle, CalendarCheck,
-} from '@phosphor-icons/react'
-import en from '../locales/en/common.json'
-import ar from '../locales/ar/common.json'
-import HeroArt from './art.tsx'
+import { en, ar } from './i18n'
 
 type Lang = 'en' | 'ar'
-type Dict = Record<string, any>
+const SLUG = '034-architecture-studio'
+const LANG_KEY = `lang-${SLUG}`
+const COOKIE_KEY = `cookie-${SLUG}`
 
-const ICONS: Record<string, any> = {
-  house: House, buildings: Buildings, key: Key, compass: Compass, palette: Palette,
-  pencil: PencilRuler, camera: Camera, users: Users, chat: ChatCircle, calendar: CalendarCheck,
-  shield: ShieldCheck, sparkle: Sparkle, star: Star, map: MapPin, phone: Phone, mail: Envelope,
-}
-
-function Icon({ name, size = 20 }: { name: string; size?: number }) {
-  const C = ICONS[name] || Sparkle
-  return <C size={size} weight="regular" aria-hidden="true" />
-}
-
-function Reveal({ children, className = '' }: { children: ReactNode; className?: string }) {
+function Reveal({ children, className = '', delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
   const ref = useRef<HTMLDivElement>(null)
-  const [visible, setVisible] = useState(false)
+  const [seen, setSeen] = useState(false)
   useEffect(() => {
     const el = ref.current
     if (!el) return
     const obs = new IntersectionObserver(
-      (entries) => { if (entries[0].isIntersecting) { setVisible(true); obs.disconnect() } },
-      { threshold: 0.12 },
+      (entries) => { if (entries[0].isIntersecting) { setSeen(true); obs.disconnect() } },
+      { threshold: 0.08, rootMargin: '0px 0px -60px 0px' },
     )
     obs.observe(el)
     return () => obs.disconnect()
   }, [])
   return (
-    <div ref={ref} className={`${className} transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${visible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}>
+    <div ref={ref} className={`reveal ${seen ? 'in' : ''} ${className}`} style={{ transitionDelay: `${delay}ms` }}>
       {children}
     </div>
   )
 }
 
-function Tagline({ text }: { text: string }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [visible, setVisible] = useState(false)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const obs = new IntersectionObserver(
-      (entries) => { if (entries[0].isIntersecting) { setVisible(true); obs.disconnect() } },
-      { threshold: 0.3 },
-    )
-    obs.observe(el)
-    return () => obs.disconnect()
-  }, [])
-  const words = text.split(' ')
-  return (
-    <section aria-label="tagline" className="mx-auto max-w-3xl px-4 py-16 sm:py-24">
-      <div ref={ref}>
-        <p className="heading-3 text-wrap-balance">
-          {words.map((w, i) => (
-            <span
-              key={i}
-              className="inline-block transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-              style={{ opacity: visible ? 1 : 0.3, transitionDelay: visible ? `${i * 70}ms` : '0ms' }}
-            >
-              {w}
-              {'\u00a0'}
-            </span>
-          ))}
-        </p>
-      </div>
-    </section>
-  )
-}
-
 export default function App() {
   const [lang, setLang] = useState<Lang>(() => {
-    try {
-      const saved = localStorage.getItem('034-architecture-studio')
-      return saved === 'ar' || saved === 'en' ? (saved as Lang) : 'en'
-    } catch { return 'en' }
+    const stored = typeof localStorage !== 'undefined' ? localStorage.getItem(LANG_KEY) : null
+    return stored === 'ar' ? 'ar' : 'en'
   })
-  const t: Dict = lang === 'ar' ? (ar as Dict) : (en as Dict)
+  const [menu, setMenu] = useState(false)
+  const [legal, setLegal] = useState<null | 'privacy' | 'terms'>(null)
+  const [cookie, setCookie] = useState(() => {
+    const stored = typeof localStorage !== 'undefined' ? localStorage.getItem(COOKIE_KEY) : null
+    return stored !== '1'
+  })
+  const t = lang === 'en' ? en : ar
   const dir = lang === 'ar' ? 'rtl' : 'ltr'
-
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [route, setRoute] = useState(window.location.hash)
-  const [cat, setCat] = useState('all')
-  const [query, setQuery] = useState('')
-  const [openFaq, setOpenFaq] = useState<number | null>(0)
-  const [detail, setDetail] = useState<Dict | null>(null)
-  const [legal, setLegal] = useState<'privacy' | 'terms' | null>(null)
-  const [cookie, setCookie] = useState(() => { try { return localStorage.getItem('034-architecture-studio-cookie') === 'yes' } catch { return false } })
-  const [form, setForm] = useState({ name: '', email: '', phone: '', type: '', message: '' })
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [sent, setSent] = useState(false)
-  const [savedCount, setSavedCount] = useState(() => {
-    try { return (JSON.parse(localStorage.getItem('034-architecture-studio-inquiries') || '[]') as unknown[]).length } catch { return 0 }
-  })
 
   useEffect(() => {
     document.documentElement.lang = lang
     document.documentElement.dir = dir
-    document.title = t.metaTitle
-    try { localStorage.setItem('034-architecture-studio', lang) } catch { /* ignore */ }
-  }, [lang])
+    localStorage.setItem(LANG_KEY, lang)
+  }, [lang, dir])
 
   useEffect(() => {
-    const onHash = () => setRoute(window.location.hash)
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setLegal(null); setMenu(false) } }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const is404 = route.startsWith('#/') && route !== '#/'
-  const categories: string[] = useMemo(() => ['all', ...Array.from(new Set((t.collection.items as Dict[]).map((i) => i.category as string)))], [t])
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return (t.collection.items as Dict[]).filter((i) => {
-      const okCat = cat === 'all' || i.category === cat
-      const hay = `${i.title} ${i.location} ${i.desc}`.toLowerCase()
-      return okCat && (!q || hay.includes(q))
-    })
-  }, [t, cat, query])
+  const navItems = [
+    { href: '#work', label: t.nav.work },
+    { href: '#approach', label: t.nav.approach },
+    { href: '#process', label: t.nav.process },
+    { href: '#studio', label: t.nav.studio },
+  ]
 
-  function switchLang(l: Lang) { setLang(l); setMenuOpen(false) }
+  const acceptCookie = () => { localStorage.setItem(COOKIE_KEY, '1'); setCookie(false) }
 
-  function submitForm(e: React.FormEvent) {
+  return (
+    <div className="min-h-screen">
+      <a href="#main" className="sr-only focus:not-sr-only">{t.nav.skip}</a>
+
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-paper/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between px-6 md:px-10">
+          <a href="#top" className="flex items-baseline gap-3">
+            <span className="text-[15px] font-medium tracking-tight">{t.brand}</span>
+            <span className="mono hidden sm:inline">{t.brandSub}</span>
+          </a>
+          <nav className="hidden items-center gap-7 md:flex">
+            {navItems.map((n) => (
+              <a key={n.href} href={n.href} className="mono transition-colors hover:text-ink">{n.label}</a>
+            ))}
+          </nav>
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}
+              className="mono transition-colors hover:text-ink"
+              aria-label={t.nav.language}
+            >
+              {lang === 'en' ? 'العربية' : 'English'}
+            </button>
+            <span className="hidden sm:block">
+              <a href="#contact" className="btn px-4 py-2.5 text-xs">{t.nav.cta}</a>
+            </span>
+            <button
+              onClick={() => setMenu(!menu)}
+              className="mono md:hidden"
+              aria-expanded={menu}
+              aria-label={menu ? t.nav.close : t.nav.menu}
+            >
+              {menu ? '✕' : '☰'}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {menu && (
+        <div className="fixed inset-x-0 top-16 z-30 border-b border-line bg-paper md:hidden">
+          <div className="mx-auto max-w-[1360px] px-6 py-6">
+            {navItems.map((n) => (
+              <a key={n.href} href={n.href} onClick={() => setMenu(false)} className="block border-b border-line py-4 text-lg">
+                {n.label}
+              </a>
+            ))}
+            <a href="#contact" onClick={() => setMenu(false)} className="btn mt-6 w-full justify-center">{t.nav.cta}</a>
+          </div>
+        </div>
+      )}
+
+      <main id="main">
+        {/* Hero */}
+        <section id="top" className="pt-24 md:pt-28">
+          <div className="mx-auto max-w-[1360px] px-6 md:px-10">
+            <div className="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-4">
+              <span className="mono">{t.hero.kicker}</span>
+              <div className="grid grid-cols-2 gap-x-10 gap-y-3 sm:grid-cols-4">
+                {t.hero.meta.map((m) => (
+                  <div key={m.k}>
+                    <div className="mono">{m.k}</div>
+                    <div className="mt-1 text-sm font-medium">{m.v}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <Reveal className="pt-10 md:pt-14">
+              <h1 className="display">
+                <span className="block">{t.hero.title1}</span>
+                <span className="block text-graphite">{t.hero.title2}</span>
+              </h1>
+            </Reveal>
+
+            <div className="mt-10 grid gap-8 pb-12 md:mt-14 md:grid-cols-12">
+              <div className="md:col-span-5">
+                <span className="mono">Atelier North — 2009 / 2026</span>
+              </div>
+              <div className="md:col-span-7">
+                <p className="lede max-w-[58ch]">{t.hero.lead}</p>
+                <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+                  <a href="#work" className="btn">
+                    {t.hero.cta}
+                    <span aria-hidden="true">{lang === 'ar' ? '↖' : '↗'}</span>
+                  </a>
+                  <a href="#contact" className="btn-ghost">{t.hero.secondary}</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mx-auto max-w-[1360px] px-6 md:px-10">
+            <figure>
+              <div className="overflow-hidden bg-shell">
+                <img src="/photos/hero.jpg" alt={t.work.items[0].alt} className="photo aspect-[4/3] h-full w-full object-cover md:aspect-[2.35/1]" />
+              </div>
+              <figcaption className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
+                <span className="mono">{t.hero.cap}</span>
+                <span className="mono">01 / 05</span>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        {/* Approach */}
+        <section id="approach" className="mt-20 border-t border-line py-16 md:mt-28 md:py-24">
+          <div className="mx-auto grid max-w-[1360px] gap-10 px-6 md:grid-cols-12 md:px-10">
+            <div className="md:col-span-3">
+              <div className="md:sticky md:top-24">
+                <p className="mono">{t.approach.label}</p>
+              </div>
+            </div>
+            <div className="md:col-span-9">
+              <Reveal>
+                <h2 className="h2 max-w-[26ch]">{t.approach.title}</h2>
+                <p className="lede mt-6 max-w-[62ch]">{t.approach.intro}</p>
+              </Reveal>
+              <div className="mt-12 border-t border-line">
+                {t.approach.items.map((it) => (
+                  <Reveal key={it.n}>
+                    <div className="grid gap-3 border-b border-line py-8 md:grid-cols-12 md:gap-6">
+                      <div className="num md:col-span-1">{it.n}</div>
+                      <h3 className="h3 md:col-span-4">{it.title}</h3>
+                      <p className="body md:col-span-7">{it.body}</p>
+                    </div>
+                  </Reveal>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Work */}
+        <section id="work" className="border-t border-line bg-shell/50 py-16 md:py-24">
+          <div className="mx-auto max-w-[1360px] px-6 md:px-10">
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <p className="mono">{t.work.label}</p>
+                <h2 className="h2 mt-4 max-w-[28ch]">{t.work.title}</h2>
+              </div>
+              <p className="mono">{t.work.note}</p>
+            </div>
+
+            <div className="mt-12 hidden border-b border-line pb-3 md:grid md:grid-cols-12 md:gap-4">
+              {t.work.indexHead.map((h, i) => (
+                <span key={h} className={`mono ${i === 0 ? 'md:col-span-1' : i === 1 ? 'md:col-span-5' : i === 2 ? 'md:col-span-3' : i === 3 ? 'md:col-span-1' : 'md:col-span-2'}`}>{h}</span>
+              ))}
+            </div>
+            <div className="border-t border-line md:border-t-0">
+              {t.work.items.map((p) => (
+                <a key={p.n} href="#work" className="sheet-row -mx-3 grid grid-cols-[2.5rem_1fr] items-baseline gap-2 border-b border-line px-3 py-5 md:grid-cols-12 md:gap-4">
+                  <span className="num md:col-span-1">{p.n}</span>
+                  <span className="md:col-span-5">
+                    <span className="block text-base font-medium md:text-lg">{p.title}</span>
+                    <span className="mono mt-1 block md:hidden">{p.type} · {p.place} · {p.year}</span>
+                  </span>
+                  <span className="body hidden md:col-span-3 md:block">{p.type}</span>
+                  <span className="mono hidden md:col-span-1 md:block">{p.year}</span>
+                  <span className="mono hidden md:col-span-2 md:block">{p.place}</span>
+                </a>
+              ))}
+            </div>
+
+            <div className="mt-16 grid grid-cols-12 gap-5 md:gap-8">
+              {t.work.items.map((p, i) => {
+                const span =
+                  i === 0 ? 'col-span-12 md:col-span-7' :
+                  i === 1 ? 'col-span-12 md:col-span-5 md:mt-20' :
+                  i === 2 ? 'col-span-12 md:col-span-5' :
+                  i === 3 ? 'col-span-12 md:col-span-7 md:mt-20' :
+                  'col-span-12'
+                const ratio = i === 4 ? '2.6 / 1' : i === 1 ? '4 / 5' : '4 / 3'
+                return (
+                  <Reveal key={p.n} className={`${span} group`}>
+                    <figure>
+                      <div className="overflow-hidden bg-paper">
+                        <img src={p.img} alt={p.alt} loading="lazy" className="photo h-full w-full object-cover" style={{ aspectRatio: ratio }} />
+                      </div>
+                      <figcaption className="mt-3 flex items-baseline justify-between gap-4 border-t border-line pt-3">
+                        <span className="mono">{p.n} — {p.title}</span>
+                        <span className="mono">{p.year}</span>
+                      </figcaption>
+                      <p className="body mt-3 max-w-[52ch]">{p.blurb}</p>
+                    </figure>
+                  </Reveal>
+                )
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Process */}
+        <section id="process" className="border-t border-line py-16 md:py-24">
+          <div className="mx-auto max-w-[1360px] px-6 md:px-10">
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <p className="mono">{t.process.label}</p>
+                <h2 className="h2 mt-4 max-w-[26ch]">{t.process.title}</h2>
+              </div>
+              <p className="lede max-w-[40ch] text-sm">{t.process.intro}</p>
+            </div>
+            <div className="mt-14 grid border-t border-line md:grid-cols-4">
+              {t.process.steps.map((s, i) => (
+                <Reveal key={s.n} delay={i * 70} className={i > 0 ? 'md:border-s md:border-line' : ''}>
+                  <div className={`h-full border-b border-line py-7 md:border-b-0 ${i === 0 ? 'md:pe-6' : i === 3 ? 'md:ps-6' : 'md:px-6'}`}>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="num">{s.n}</span>
+                      <span className="mono">{s.dur}</span>
+                    </div>
+                    <h3 className="h3 mt-6">{s.title}</h3>
+                    <p className="body mt-3">{s.body}</p>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Studio */}
+        <section id="studio" className="border-t border-line bg-shell/50 py-16 md:py-24">
+          <div className="mx-auto grid max-w-[1360px] items-start gap-10 px-6 md:grid-cols-12 md:gap-14 md:px-10">
+            <Reveal className="md:col-span-5">
+              <figure>
+                <div className="overflow-hidden bg-paper">
+                  <img src="/photos/studio.jpg" alt={t.studio.cap} loading="lazy" className="photo h-full w-full object-cover" style={{ aspectRatio: '4 / 5' }} />
+                </div>
+                <figcaption className="mono mt-3">{t.studio.cap}</figcaption>
+              </figure>
+            </Reveal>
+            <div className="md:col-span-7">
+              <p className="mono">{t.studio.label}</p>
+              <h2 className="h2 mt-4 max-w-[22ch]">{t.studio.title}</h2>
+              <p className="lede mt-6 max-w-[56ch]">{t.studio.body1}</p>
+              <p className="body mt-4 max-w-[56ch]">{t.studio.body2}</p>
+              <div className="mt-10 grid grid-cols-3 border-t border-line pt-6">
+                {t.studio.stats.map((s) => (
+                  <div key={s.l}>
+                    <div className="text-3xl font-medium tracking-tight md:text-4xl">{s.v}</div>
+                    <div className="mono mt-2">{s.l}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Team */}
+        <section className="border-t border-line py-16 md:py-24">
+          <div className="mx-auto max-w-[1360px] px-6 md:px-10">
+            <p className="mono">{t.team.label}</p>
+            <h2 className="h2 mt-4 max-w-[24ch]">{t.team.title}</h2>
+            <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {t.team.people.map((p, i) => (
+                <Reveal key={p.name} delay={i * 80} className="group">
+                  <figure>
+                    <div className="overflow-hidden bg-shell">
+                      <img src={p.img} alt={p.name} loading="lazy" className="portrait h-full w-full object-cover" style={{ aspectRatio: '4 / 5' }} />
+                    </div>
+                    <figcaption className="mt-4 border-t border-line pt-4">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className="text-base font-medium">{p.name}</span>
+                        <span className="mono">{p.role}</span>
+                      </div>
+                      <p className="body mt-3">{p.bio}</p>
+                    </figcaption>
+                  </figure>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Proof */}
+        <section className="border-t border-line py-16 md:py-24">
+          <div className="mx-auto max-w-[1360px] px-6 md:px-10">
+            <Reveal className="mx-auto max-w-3xl text-center">
+              <p className="mono">{t.proof.label}</p>
+              <blockquote className="mt-8">
+                <p className="text-[1.35rem] font-light leading-[1.5] tracking-tight md:text-[1.9rem] md:leading-[1.4]">
+                  “{t.proof.quote}”
+                </p>
+              </blockquote>
+              <div className="mx-auto mt-8 h-px w-16 bg-brick" />
+              <div className="mt-5">
+                <div className="text-sm font-medium">{t.proof.name}</div>
+                <div className="mono mt-1">{t.proof.role}</div>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* Contact */}
+        <section id="contact" className="bg-ink py-16 text-paper md:py-24">
+          <div className="mx-auto grid max-w-[1360px] gap-12 px-6 md:grid-cols-12 md:gap-14 md:px-10">
+            <div className="md:col-span-5">
+              <p className="mono text-paper/50!">{t.contact.label}</p>
+              <h2 className="h2 mt-4 max-w-[18ch] text-paper!">{t.contact.title}</h2>
+              <p className="mt-6 max-w-[46ch] text-[0.9375rem] font-light leading-[1.75] text-paper/70">{t.contact.body}</p>
+              <dl className="mt-10 space-y-4 border-t border-paper/15 pt-6">
+                {t.contact.info.map((r) => (
+                  <div key={r.k} className="grid grid-cols-3 gap-4">
+                    <dt className="mono text-paper/45!">{r.k}</dt>
+                    <dd className="col-span-2 text-sm text-paper/85">
+                      {/[+\d]/.test(r.v.slice(0, 2)) ? <span dir="ltr">{r.v}</span> : r.v}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <div className="md:col-span-7">
+              <ContactForm t={t} />
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-line bg-paper py-14">
+        <div className="mx-auto max-w-[1360px] px-6 md:px-10">
+          <div className="grid gap-10 md:grid-cols-12">
+            <div className="md:col-span-5">
+              <div className="flex items-baseline gap-3">
+                <span className="text-[15px] font-medium">{t.brand}</span>
+                <span className="mono">{t.brandSub}</span>
+              </div>
+              <p className="body mt-4 max-w-[38ch]">{t.footer.tag}</p>
+            </div>
+            <div className="md:col-span-3">
+              <p className="mono">{t.footer.nav}</p>
+              <ul className="mt-4 space-y-2">
+                {navItems.map((n) => (
+                  <li key={n.href}><a href={n.href} className="text-sm text-graphite transition-colors hover:text-ink">{n.label}</a></li>
+                ))}
+              </ul>
+            </div>
+            <div className="md:col-span-2">
+              <p className="mono">{t.footer.legal}</p>
+              <ul className="mt-4 space-y-2">
+                <li><button onClick={() => setLegal('privacy')} className="text-sm text-graphite transition-colors hover:text-ink">{t.footer.privacy}</button></li>
+                <li><button onClick={() => setLegal('terms')} className="text-sm text-graphite transition-colors hover:text-ink">{t.footer.terms}</button></li>
+              </ul>
+            </div>
+            <div className="md:col-span-2">
+              <p className="mono">{t.footer.contact}</p>
+              <p className="body mt-4">{t.contact.info[0].v}</p>
+            </div>
+          </div>
+          <div className="mt-12 flex flex-wrap items-baseline justify-between gap-3 border-t border-line pt-6">
+            <p className="mono">{t.footer.rights}</p>
+            <p className="mono">{t.footer.note}</p>
+          </div>
+        </div>
+      </footer>
+
+      {cookie && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-paper/15 bg-ink text-paper">
+          <div className="mx-auto flex max-w-[1360px] flex-col gap-4 px-6 py-5 md:flex-row md:items-center md:justify-between md:px-10">
+            <p className="max-w-[68ch] text-[0.8125rem] font-light leading-relaxed text-paper/70">{t.cookie.text}</p>
+            <div className="flex items-center gap-5">
+              <button onClick={() => setLegal('privacy')} className="mono text-paper/50! hover:text-paper!">{t.cookie.more}</button>
+              <button onClick={acceptCookie} className="bg-paper px-5 py-2.5 text-xs font-medium text-ink transition-colors hover:bg-brick hover:text-paper">
+                {t.cookie.accept}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {legal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4 backdrop-blur-sm" onClick={() => setLegal(null)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="max-h-[82vh] w-full max-w-2xl overflow-y-auto bg-paper p-7 md:p-10"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-6">
+              <h2 className="h2 text-[1.5rem]!">{legal === 'privacy' ? t.legal.privacy.title : t.legal.terms.title}</h2>
+              <button onClick={() => setLegal(null)} className="mono hover:text-ink" aria-label={t.legal.close}>✕</button>
+            </div>
+            <div className="mt-6 space-y-4">
+              {(legal === 'privacy' ? t.legal.privacy.body : t.legal.terms.body).map((p) => (
+                <p key={p.slice(0, 24)} className="body">{p}</p>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function ContactForm({ t }: { t: typeof en }) {
+  const [form, setForm] = useState({ name: '', email: '', type: t.contact.types[0], message: '' })
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [sent, setSent] = useState(false)
+
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    setForm({ ...form, [k]: e.target.value })
+    setErrors({ ...errors, [k]: '' })
+  }
+
+  const submit = (e: React.FormEvent) => {
     e.preventDefault()
-    const errs: Record<string, string> = {}
-    if (!form.name.trim()) errs.name = t.form.errors.required
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs.email = t.form.errors.email
-    if (!/^\+?[0-9\s-]{7,15}$/.test(form.phone.trim())) errs.phone = t.form.errors.phone
-    if (!form.message.trim()) errs.message = t.form.errors.required
-    setErrors(errs)
-    if (Object.keys(errs).length > 0) return
-    try {
-      const prev = JSON.parse(localStorage.getItem('034-architecture-studio-inquiries') || '[]') as Dict[]
-      prev.push({ ...form, at: new Date().toISOString() })
-      localStorage.setItem('034-architecture-studio-inquiries', JSON.stringify(prev))
-      setSavedCount(prev.length)
-    } catch { /* ignore */ }
-    setSent(true)
+    const next: Record<string, string> = {}
+    if (!form.name.trim()) next.name = '·'
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email)) next.email = '·'
+    if (form.message.trim().length < 10) next.message = '·'
+    setErrors(next)
+    if (Object.keys(next).length === 0) setSent(true)
   }
 
-  function goTo(id: string) {
-    setMenuOpen(false)
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
-  }
-
-  const btnPrimary = 'button-md inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-3 py-2 text-[var(--accent-ink)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98]'
-  const btnGhost = 'button-md inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--line)] bg-transparent px-3 py-2 text-[var(--ink)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[var(--surface)] focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98]'
-  const inputCls = 'w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-base text-[var(--ink)] placeholder:text-[var(--muted)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
-
-  if (is404) {
+  if (sent) {
     return (
-      <div dir={dir} className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[var(--bg)] px-4 text-center text-[var(--ink)]">
-        <House size={48} weight="regular" aria-hidden="true" />
-        <h1 className="heading-2">{t.notFound.title}</h1>
-        <p className="body-3 max-w-md">{t.notFound.body}</p>
-        <a href="#top" onClick={(e) => { e.preventDefault(); setRoute(''); window.location.hash = ''; }} className={btnPrimary}>{t.notFound.back}</a>
+      <div className="border border-paper/15 p-8 md:p-10">
+        <div className="mono text-paper/50!">—</div>
+        <h3 className="h3 mt-4 text-paper!">{t.contact.successTitle}</h3>
+        <p className="mt-3 text-sm font-light text-paper/70">{t.contact.successBody}</p>
+        <button onClick={() => { setSent(false); setForm({ name: '', email: '', type: t.contact.types[0], message: '' }) }} className="mono mt-8 text-paper/60! hover:text-paper!">
+          {t.contact.again}
+        </button>
       </div>
     )
   }
 
   return (
-    <div dir={dir} className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[var(--accent)] focus:px-3 focus:py-2 focus:text-[var(--accent-ink)]">{t.misc.skip}</a>
-
-      {/* Nav */}
-      <header className="fixed inset-x-0 top-4 z-40 px-4">
-        <nav aria-label="main" className="mx-auto flex max-w-5xl items-center justify-between gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/90 px-4 py-2 shadow-sm backdrop-blur-md">
-          <a href="#top" onClick={(e) => { e.preventDefault(); goTo('top') }} className="flex items-center gap-2" aria-current="page">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-ink)]"><Icon name={t.brandIcon} size={18} /></span>
-            <span className="title-1">{t.brand}</span>
-          </a>
-          <ul className="hidden items-center gap-6 lg:flex">
-            {(t.nav.links as Dict[]).map((l) => (
-              <li key={l.id}><a href={`#${l.id}`} onClick={(e) => { e.preventDefault(); goTo(l.id) }} className="title-4 text-[var(--ink)] transition-colors duration-300 hover:text-[var(--accent)]">{l.label}</a></li>
-            ))}
-          </ul>
-          <div className="flex items-center gap-2">
-            <div className="flex rounded-xl border border-[var(--line)] p-1" role="group" aria-label={t.nav.language}>
-              <button type="button" onClick={() => switchLang('en')} aria-pressed={lang === 'en'} className={`button-sm rounded-lg px-3 py-2 transition-all duration-300 ${lang === 'en' ? 'bg-[var(--accent)] text-[var(--accent-ink)]' : 'text-[var(--ink)]'}`}>EN</button>
-              <button type="button" onClick={() => switchLang('ar')} aria-pressed={lang === 'ar'} className={`button-sm rounded-lg px-3 py-2 transition-all duration-300 ${lang === 'ar' ? 'bg-[var(--accent)] text-[var(--accent-ink)]' : 'text-[var(--ink)]'}`}>عربي</button>
-            </div>
-            <button type="button" onClick={() => goTo('contact')} className={`${btnPrimary} hidden sm:inline-flex`}>{t.nav.cta}</button>
-            <button type="button" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label={t.nav.menu} className="rounded-xl border border-[var(--line)] p-2 transition-all duration-300 hover:bg-[var(--surface)] lg:hidden">
-              {menuOpen ? <X size={20} /> : <List size={20} />}
-            </button>
-          </div>
-        </nav>
-        {menuOpen && (
-          <div className="mx-auto mt-2 max-w-5xl rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 p-4 shadow-lg backdrop-blur-md lg:hidden">
-            <ul className="flex flex-col gap-1">
-              {(t.nav.links as Dict[]).map((l, i) => (
-                <li key={l.id} className="transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" style={{ transitionDelay: `${i * 60}ms`, transform: 'translateY(0)', opacity: 1 }}>
-                  <a href={`#${l.id}`} onClick={(e) => { e.preventDefault(); goTo(l.id) }} className="title-2 block rounded-xl px-3 py-2 transition-colors duration-300 hover:bg-[var(--bg)]">{l.label}</a>
-                </li>
-              ))}
-              <li><button type="button" onClick={() => goTo('contact')} className={`${btnPrimary} mt-2 w-full`}>{t.nav.cta}</button></li>
-            </ul>
-          </div>
-        )}
-      </header>
-
-      <main id="main">
-        {/* Hero */}
-        <section id="top" className="mx-auto max-w-6xl px-4 pb-16 pt-32 sm:pt-40">
-          <div className="grid items-center gap-8 lg:grid-cols-2">
-            <div className="max-w-[680px]">
-              <p className="caption-1 mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-2"><Globe size={14} aria-hidden="true" />{t.hero.eyebrow}</p>
-              <h1 className="heading-1 hero-gradient">{t.hero.title} <span className="block">{t.hero.titleAccent}</span></h1>
-              <p className="body-3 mt-4 text-[var(--muted)]">{t.hero.sub}</p>
-              <div className="mt-8 flex flex-wrap items-center gap-4">
-                <button type="button" onClick={() => goTo('contact')} className={btnPrimary}>{t.hero.cta}<ArrowRight size={18} aria-hidden="true" /></button>
-                <button type="button" onClick={() => goTo('collection')} className={btnGhost}>{t.hero.secondary}</button>
-              </div>
-              <p className="caption-2 mt-8 flex items-center gap-2 text-[var(--muted)]"><ShieldCheck size={16} aria-hidden="true" />{t.hero.proof}</p>
-            </div>
-            <div className="overflow-hidden rounded-2xl border border-[var(--line)]">
-              <HeroArt alt={t.hero.alt} />
-            </div>
-          </div>
-        </section>
-
-        {/* Benefits */}
-        <Reveal className="mx-auto max-w-6xl px-4 py-16">
-          <section id="benefits" aria-labelledby="benefits-title">
-            <p className="caption-1 text-[var(--accent)]">{t.benefits.eyebrow}</p>
-            <h2 id="benefits-title" className="heading-3 mt-2 max-w-[680px]">{t.benefits.title}</h2>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {(t.benefits.items as Dict[]).map((b) => (
-                <article key={b.title} className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1">
-                  <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--accent-ink)]"><Icon name={b.icon} size={24} /></span>
-                  <h3 className="title-1">{b.title}</h3>
-                  <p className="body-6 mt-2 text-[var(--muted)]">{b.body}</p>
-                </article>
-              ))}
-            </div>
-          </section>
-        </Reveal>
-
-        <Tagline text={t.tagline} />
-
-        {/* How it works */}
-        <Reveal className="mx-auto max-w-6xl px-4 py-16">
-          <section id="how" aria-labelledby="how-title">
-            <p className="caption-1 text-[var(--accent)]">{t.how.eyebrow}</p>
-            <h2 id="how-title" className="heading-3 mt-2 max-w-[680px]">{t.how.title}</h2>
-            <ol className="mt-8 grid gap-4 md:grid-cols-3">
-              {(t.how.steps as Dict[]).map((s, i) => (
-                <li key={s.title} className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4">
-                  <span className="title-1 flex h-12 w-12 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--bg)]">{i + 1}</span>
-                  <h3 className="title-1 mt-4">{s.title}</h3>
-                  <p className="body-6 mt-2 text-[var(--muted)]">{s.body}</p>
-                </li>
-              ))}
-            </ol>
-          </section>
-        </Reveal>
-
-        {/* Collection */}
-        <Reveal className="mx-auto max-w-6xl px-4 py-16">
-          <section id="collection" aria-labelledby="collection-title">
-            <p className="caption-1 text-[var(--accent)]">{t.collection.eyebrow}</p>
-            <h2 id="collection-title" className="heading-3 mt-2 max-w-[680px]">{t.collection.title}</h2>
-            <p className="body-3 mt-2 max-w-[680px] text-[var(--muted)]">{t.collection.sub}</p>
-            <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
-              <label className="relative flex-1">
-                <span className="sr-only">{t.collection.searchLabel}</span>
-                <MagnifyingGlass size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" aria-hidden="true" />
-                <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.collection.searchPlaceholder} className={`${inputCls} ps-10`} />
-              </label>
-              <div className="flex flex-wrap gap-2" role="group" aria-label={t.collection.filterLabel}>
-                {categories.map((c) => (
-                  <button key={c} type="button" onClick={() => setCat(c)} aria-pressed={cat === c} className={`button-sm rounded-full border px-3 py-2 transition-all duration-300 ${cat === c ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink)]'}`}>
-                    {c === 'all' ? t.collection.allLabel : c}
-                  </button>
-                ))}
-              </div>
-            </div>
-            {filtered.length === 0 ? (
-              <div className="mt-8 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 text-center">
-                <MagnifyingGlass size={32} className="mx-auto mb-4 text-[var(--muted)]" aria-hidden="true" />
-                <h3 className="title-1">{t.collection.emptyTitle}</h3>
-                <p className="body-6 mt-2 text-[var(--muted)]">{t.collection.emptyBody}</p>
-                <button type="button" onClick={() => { setQuery(''); setCat('all') }} className={`${btnGhost} mt-4`}>{t.collection.clearFilters}</button>
-              </div>
-            ) : (
-              <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {filtered.map((item) => (
-                  <article key={item.id} className="flex flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1">
-                    <div className="relative h-40 overflow-hidden" role="img" aria-label={`${item.title}, ${item.location}`}>
-                      <img src={item.image} alt={item.title} loading="lazy" className="h-full w-full object-cover" />
-                      <span className="caption-3 absolute bottom-3 start-3 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-2">{item.tag}</span>
-                    </div>
-                    <div className="flex flex-1 flex-col gap-2 p-4">
-                      <p className="caption-3 text-[var(--accent)]">{t.collection.sampleLabel} · {item.category}</p>
-                      <h3 className="title-1">{item.title}</h3>
-                      <p className="body-6 flex items-center gap-2 text-[var(--muted)]"><MapPin size={14} aria-hidden="true" />{item.location}</p>
-                      <p className="body-6 flex flex-wrap gap-4 text-[var(--muted)]">
-                        {item.meta1 && <span className="flex items-center gap-1"><Bed size={14} aria-hidden="true" />{item.meta1}</span>}
-                        {item.meta2 && <span className="flex items-center gap-1"><Bathtub size={14} aria-hidden="true" />{item.meta2}</span>}
-                        {item.meta3 && <span className="flex items-center gap-1"><Ruler size={14} aria-hidden="true" />{item.meta3}</span>}
-                      </p>
-                      <p className="title-1 mt-2">{item.price}</p>
-                      <button type="button" onClick={() => setDetail(item)} className={`${btnGhost} mt-2 w-full`}>{t.collection.viewDetails}</button>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-          </section>
-        </Reveal>
-
-        {/* People / services */}
-        <Reveal className="mx-auto max-w-6xl px-4 py-16">
-          <section id="people" aria-labelledby="people-title">
-            <p className="caption-1 text-[var(--accent)]">{t.people.eyebrow}</p>
-            <h2 id="people-title" className="heading-3 mt-2 max-w-[680px]">{t.people.title}</h2>
-            <p className="body-3 mt-2 max-w-[680px] text-[var(--muted)]">{t.people.sub}</p>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {(t.people.items as Dict[]).map((p) => (
-                <article key={p.name} className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4">
-                  <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-ink)]"><Icon name={p.icon} size={24} /></span>
-                  <h3 className="title-1">{p.name}</h3>
-                  <p className="caption-2 mt-1 text-[var(--accent)]">{p.role}</p>
-                  <p className="body-6 mt-2 text-[var(--muted)]">{p.body}</p>
-                </article>
-              ))}
-            </div>
-          </section>
-        </Reveal>
-
-        {/* Social proof */}
-        <Reveal className="mx-auto max-w-6xl px-4 py-16">
-          <section id="proof" aria-labelledby="proof-title">
-            <p className="caption-1 text-[var(--accent)]">{t.proof.eyebrow}</p>
-            <h2 id="proof-title" className="heading-3 mt-2 max-w-[680px]">{t.proof.title}</h2>
-            <div className="mt-8 grid gap-4 md:grid-cols-3">
-              {(t.proof.items as Dict[]).map((q) => (
-                <figure key={q.name} className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4">
-                  <Quotes size={24} className="mb-4 text-[var(--accent)]" aria-hidden="true" />
-                  <blockquote className="body-3">{q.quote}</blockquote>
-                  <figcaption className="mt-4">
-                    <p className="title-3">{q.name}</p>
-                    <p className="caption-2 text-[var(--muted)]">{q.role}</p>
-                    <p className="caption-3 mt-2 rounded-full bg-[var(--bg)] px-3 py-2 inline-block">{t.proof.sampleLabel}</p>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </section>
-        </Reveal>
-
-        {/* Pricing */}
-        <Reveal className="mx-auto max-w-6xl px-4 py-16">
-          <section id="pricing" aria-labelledby="pricing-title">
-            <p className="caption-1 text-[var(--accent)]">{t.pricing.eyebrow}</p>
-            <h2 id="pricing-title" className="heading-3 mt-2 max-w-[680px]">{t.pricing.title}</h2>
-            <p className="body-3 mt-2 max-w-[680px] text-[var(--muted)]">{t.pricing.sub}</p>
-            <div className="mt-8 grid gap-4 md:grid-cols-3">
-              {(t.pricing.plans as Dict[]).map((plan) => (
-                <article key={plan.name} className={`flex flex-col gap-4 rounded-2xl border p-4 ${plan.featured ? 'border-[var(--accent)] bg-[var(--surface)]' : 'border-[var(--line)] bg-[var(--surface)]'}`}>
-                  <h3 className="title-1">{plan.name}</h3>
-                  <p className="heading-4">{plan.price}</p>
-                  <p className="caption-2 text-[var(--muted)]">{plan.per}</p>
-                  <ul className="flex flex-col gap-2">
-                    {(plan.features as string[]).map((f) => (
-                      <li key={f} className="body-6 flex items-start gap-2"><Check size={16} className="mt-1 shrink-0 text-[var(--accent)]" aria-hidden="true" />{f}</li>
-                    ))}
-                  </ul>
-                  <button type="button" onClick={() => goTo('contact')} className={`${plan.featured ? btnPrimary : btnGhost} mt-auto w-full`}>{plan.cta}</button>
-                </article>
-              ))}
-            </div>
-            <p className="caption-2 mt-4 text-[var(--muted)]">{t.pricing.note}</p>
-          </section>
-        </Reveal>
-
-        {/* FAQ */}
-        <Reveal className="mx-auto max-w-3xl px-4 py-16">
-          <section id="faq" aria-labelledby="faq-title">
-            <p className="caption-1 text-[var(--accent)]">{t.faq.eyebrow}</p>
-            <h2 id="faq-title" className="heading-3 mt-2">{t.faq.title}</h2>
-            <div className="mt-8 flex flex-col gap-4">
-              {(t.faq.items as Dict[]).map((f, i) => (
-                <div key={f.q} className="rounded-2xl border border-[var(--line)] bg-[var(--surface)]">
-                  <button type="button" onClick={() => setOpenFaq(openFaq === i ? null : i)} aria-expanded={openFaq === i} className="flex w-full items-center justify-between gap-4 px-4 py-2 text-start">
-                    <span className="title-2 py-2">{f.q}</span>
-                    <CaretDown size={18} className={`shrink-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${openFaq === i ? 'rotate-180' : ''}`} aria-hidden="true" />
-                  </button>
-                  {openFaq === i && <p className="body-3 px-4 pb-4 text-[var(--muted)]">{f.a}</p>}
-                </div>
-              ))}
-            </div>
-          </section>
-        </Reveal>
-
-        {/* Contact form */}
-        <Reveal className="mx-auto max-w-6xl px-4 py-16">
-          <section id="contact" aria-labelledby="contact-title">
-            <div className="grid gap-8 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:p-8 lg:grid-cols-2">
-              <div>
-                <p className="caption-1 text-[var(--accent)]">{t.form.eyebrow}</p>
-                <h2 id="contact-title" className="heading-3 mt-2">{t.form.title}</h2>
-                <p className="body-3 mt-2 text-[var(--muted)]">{t.form.sub}</p>
-                <p className="caption-2 mt-8 flex items-center gap-2 text-[var(--muted)]"><CheckCircle size={16} aria-hidden="true" />{t.form.savedNote.replace('{{count}}', String(savedCount))}</p>
-              </div>
-              {sent ? (
-                <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-8 text-center" role="status">
-                  <CheckCircle size={40} className="mx-auto mb-4 text-[var(--accent)]" aria-hidden="true" />
-                  <h3 className="title-1">{t.form.successTitle}</h3>
-                  <p className="body-3 mt-2 text-[var(--muted)]">{t.form.successBody}</p>
-                  <button type="button" onClick={() => { setSent(false); setForm({ name: '', email: '', phone: '', type: '', message: '' }) }} className={`${btnGhost} mt-4`}>{t.form.sendAnother}</button>
-                </div>
-              ) : (
-                <form onSubmit={submitForm} noValidate className="flex flex-col gap-4">
-                  <div>
-                    <label htmlFor="f-name" className="title-4 mb-2 block">{t.form.name}</label>
-                    <input id="f-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={t.form.namePh} className={inputCls} />
-                    {errors.name && <p className="caption-2 mt-2 flex items-center gap-1 text-red-600"><WarningCircle size={14} aria-hidden="true" />{errors.name}</p>}
-                  </div>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor="f-email" className="title-4 mb-2 block">{t.form.email}</label>
-                      <input id="f-email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder={t.form.emailPh} className={inputCls} />
-                      {errors.email && <p className="caption-2 mt-2 flex items-center gap-1 text-red-600"><WarningCircle size={14} aria-hidden="true" />{errors.email}</p>}
-                    </div>
-                    <div>
-                      <label htmlFor="f-phone" className="title-4 mb-2 block">{t.form.phone}</label>
-                      <input id="f-phone" type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder={t.form.phonePh} className={inputCls} />
-                      {errors.phone && <p className="caption-2 mt-2 flex items-center gap-1 text-red-600"><WarningCircle size={14} aria-hidden="true" />{errors.phone}</p>}
-                    </div>
-                  </div>
-                  <div>
-                    <label htmlFor="f-type" className="title-4 mb-2 block">{t.form.type}</label>
-                    <select id="f-type" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className={inputCls}>
-                      <option value="">{t.form.typePlaceholder}</option>
-                      {(t.form.typeOptions as string[]).map((o) => <option key={o} value={o}>{o}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label htmlFor="f-message" className="title-4 mb-2 block">{t.form.message}</label>
-                    <textarea id="f-message" rows={4} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder={t.form.messagePh} className={inputCls} />
-                    {errors.message && <p className="caption-2 mt-2 flex items-center gap-1 text-red-600"><WarningCircle size={14} aria-hidden="true" />{errors.message}</p>}
-                  </div>
-                  <button type="submit" className={btnPrimary}>{t.form.submit}<ArrowRight size={18} aria-hidden="true" /></button>
-                </form>
-              )}
-            </div>
-          </section>
-        </Reveal>
-
-        {/* Final CTA */}
-        <Reveal className="mx-auto max-w-6xl px-4 py-16">
-          <section aria-labelledby="final-title" className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 text-center sm:p-16">
-            <h2 id="final-title" className="heading-3 mx-auto max-w-[680px]">{t.finalCta.title}</h2>
-            <p className="body-3 mx-auto mt-2 max-w-[680px] text-[var(--muted)]">{t.finalCta.sub}</p>
-            <button type="button" onClick={() => goTo('contact')} className={`${btnPrimary} mt-8`}>{t.finalCta.cta}<ArrowRight size={18} aria-hidden="true" /></button>
-          </section>
-        </Reveal>
-      </main>
-
-      {/* Footer */}
-      <footer className="border-t border-[var(--line)] bg-[var(--surface)]">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-16 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <p className="title-1 flex items-center gap-2"><Icon name={t.brandIcon} size={20} />{t.brand}</p>
-            <p className="body-6 mt-2 text-[var(--muted)]">{t.footer.about}</p>
-          </div>
-          {(t.footer.columns as Dict[]).map((col) => (
-            <nav key={col.title} aria-label={col.title}>
-              <p className="title-3 mb-4">{col.title}</p>
-              <ul className="flex flex-col gap-2">
-                {(col.links as Dict[]).map((l) => (
-                  <li key={l.label}><a href={`#${l.href}`} onClick={(e) => { e.preventDefault(); goTo(l.href) }} className="body-6 text-[var(--muted)] transition-colors duration-300 hover:text-[var(--ink)]">{l.label}</a></li>
-                ))}
-              </ul>
-            </nav>
-          ))}
-          <div>
-            <p className="title-3 mb-4">{t.footer.legalTitle}</p>
-            <ul className="flex flex-col gap-2">
-              <li><button type="button" onClick={() => setLegal('privacy')} className="body-6 text-[var(--muted)] transition-colors duration-300 hover:text-[var(--ink)]">{t.footer.privacy}</button></li>
-              <li><button type="button" onClick={() => setLegal('terms')} className="body-6 text-[var(--muted)] transition-colors duration-300 hover:text-[var(--ink)]">{t.footer.terms}</button></li>
-            </ul>
-          </div>
-        </div>
-        <div className="border-t border-[var(--line)]">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-            <p className="caption-2 text-[var(--muted)]">{t.footer.rights}</p>
-            <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="button-sm flex items-center gap-2 rounded-xl border border-[var(--line)] px-3 py-2 transition-all duration-300 hover:bg-[var(--bg)]">{t.footer.backTop}<ArrowUp size={14} aria-hidden="true" /></button>
-          </div>
-        </div>
-      </footer>
-
-      {/* Detail modal */}
-      {detail && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label={detail.title} onClick={() => setDetail(null)}>
-          <div className="w-full max-w-lg rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 text-[var(--ink)]" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-start justify-between gap-4">
-              <h3 className="title-1">{detail.title}</h3>
-              <button type="button" onClick={() => setDetail(null)} aria-label={t.misc.close} className="rounded-xl border border-[var(--line)] p-2 transition-all duration-300 hover:bg-[var(--bg)]"><X size={18} /></button>
-            </div>
-            {detail.image && <img src={detail.image} alt={detail.title} loading="lazy" className="mt-4 h-48 w-full rounded-xl object-cover" />}
-            <p className="body-6 mt-2 flex items-center gap-2 text-[var(--muted)]"><MapPin size={14} aria-hidden="true" />{detail.location}</p>
-            <p className="body-3 mt-4">{detail.desc}</p>
-            <p className="title-1 mt-4">{detail.price}</p>
-            <button type="button" onClick={() => { setDetail(null); goTo('contact') }} className={`${btnPrimary} mt-8 w-full`}>{t.collection.askAbout}<ArrowRight size={18} aria-hidden="true" /></button>
-          </div>
-        </div>
-      )}
-
-      {/* Legal modal */}
-      {legal && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 sm:items-center" role="dialog" aria-modal="true" onClick={() => setLegal(null)}>
-          <div className="w-full max-w-lg rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 text-[var(--ink)]" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-start justify-between gap-4">
-              <h3 className="title-1">{legal === 'privacy' ? t.footer.privacyTitle : t.footer.termsTitle}</h3>
-              <button type="button" onClick={() => setLegal(null)} aria-label={t.misc.close} className="rounded-xl border border-[var(--line)] p-2 transition-all duration-300 hover:bg-[var(--bg)]"><X size={18} /></button>
-            </div>
-            <p className="body-3 mt-4 text-[var(--muted)]">{legal === 'privacy' ? t.footer.privacyBody : t.footer.termsBody}</p>
-          </div>
-        </div>
-      )}
-
-      {/* Cookie banner */}
-      {!cookie && (
-        <div className="fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-3xl flex-col gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-lg sm:flex-row sm:items-center" role="region" aria-label="cookie">
-          <p className="body-6 flex-1 text-[var(--muted)]">{t.cookie.text}</p>
-          <div className="flex gap-2">
-            <button type="button" onClick={() => { try { localStorage.setItem('034-architecture-studio-cookie', 'yes') } catch { /* ignore */ } setCookie(true) }} className={btnPrimary}>{t.cookie.accept}</button>
-            <button type="button" onClick={() => setCookie(true)} className={btnGhost}>{t.cookie.decline}</button>
-          </div>
-        </div>
-      )}
-    </div>
+    <form onSubmit={submit} className="space-y-7" noValidate>
+      <div className="grid gap-7 sm:grid-cols-2">
+        <label className="block">
+          <span className="mono text-paper/50!">{t.contact.name}</span>
+          <input className={`field mt-2 ${errors.name ? 'field-error' : ''}`} value={form.name} onChange={set('name')} autoComplete="name" />
+        </label>
+        <label className="block">
+          <span className="mono text-paper/50!">{t.contact.email}</span>
+          <input className={`field mt-2 ${errors.email ? 'field-error' : ''}`} value={form.email} onChange={set('email')} autoComplete="email" inputMode="email" dir="ltr" />
+        </label>
+      </div>
+      <label className="block">
+        <span className="mono text-paper/50!">{t.contact.type}</span>
+        <select className="field mt-2" value={form.type} onChange={set('type')}>
+          {t.contact.types.map((o) => <option key={o} value={o}>{o}</option>)}
+        </select>
+      </label>
+      <label className="block">
+        <span className="mono text-paper/50!">{t.contact.message}</span>
+        <textarea
+          rows={4}
+          className={`field mt-2 ${errors.message ? 'field-error' : ''}`}
+          value={form.message}
+          onChange={set('message')}
+          placeholder={t.contact.messagePlaceholder}
+        />
+      </label>
+      <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+        <button type="submit" className="bg-paper px-6 py-3 text-sm font-medium text-ink transition-colors hover:bg-brick hover:text-paper">
+          {t.contact.submit}
+        </button>
+        <p className="mono text-paper/40!">{t.contact.note}</p>
+      </div>
+    </form>
   )
 }

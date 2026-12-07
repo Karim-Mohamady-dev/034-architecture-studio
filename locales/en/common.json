@@ -1,426 +1,153 @@
 {
-  "metaTitle": "Atelier North | Architecture studio",
-  "metaDescription": "Atelier North designs homes, workplaces and cultural buildings. See featured projects and start a conversation about yours.",
+  "meta": {
+    "title": "Atelier North | Architecture studio, Cairo",
+    "description": "Atelier North is a nine-person architecture studio in Cairo. Houses, studios and small public buildings, drawn slowly and built to last."
+  },
   "brand": "Atelier North",
-  "brandIcon": "pencil",
+  "brandSub": "Architecture studio",
   "nav": {
-    "language": "Language",
+    "skip": "Skip to content",
     "menu": "Menu",
-    "cta": "Start a project",
-    "links": [
-      {
-        "id": "collection",
-        "label": "Projects"
-      },
-      {
-        "id": "benefits",
-        "label": "Why us"
-      },
-      {
-        "id": "how",
-        "label": "How it works"
-      },
-      {
-        "id": "people",
-        "label": "Studio"
-      },
-      {
-        "id": "pricing",
-        "label": "Fees"
-      },
-      {
-        "id": "faq",
-        "label": "Questions"
-      }
-    ]
+    "close": "Close",
+    "language": "Language",
+    "work": "Work",
+    "approach": "Approach",
+    "process": "Process",
+    "studio": "Studio",
+    "cta": "Start a project"
   },
   "hero": {
-    "eyebrow": "Architecture studio, Cairo",
-    "title": "Buildings that",
-    "titleAccent": "earn their place",
-    "sub": "We design homes, workplaces and cultural buildings that fit their street, their climate and the people who use them every day.",
-    "cta": "Start a project",
-    "secondary": "See featured projects",
-    "proof": "Our drawings are buildable. Every line is checked against structure, light and cost before it leaves the studio.",
-    "alt": "Blueprint style line drawing of a house with a grid background"
-  },
-  "benefits": {
-    "eyebrow": "Why Atelier North",
-    "title": "Design that survives contact with reality",
-    "items": [
-      {
-        "icon": "pencil",
-        "title": "Drawn to be built",
-        "body": "Structure, services and cost are worked through in the drawing, not discovered on site."
-      },
-      {
-        "icon": "compass",
-        "title": "Designed for the climate",
-        "body": "Shade, breeze and sun are planned first, so rooms stay cool without working hard."
-      },
-      {
-        "icon": "users",
-        "title": "Built with the client",
-        "body": "You see the model at each stage and change it while change is still cheap."
-      },
-      {
-        "icon": "shield",
-        "title": "On site until the end",
-        "body": "We visit the site through construction and check the work against the drawings."
-      }
+    "kicker": "Cairo — since 2009",
+    "title1": "Buildings that",
+    "title2": "hold their silence.",
+    "lead": "A nine-person studio working between Cairo and Alexandria. Houses, studios and small public buildings: drawn slowly, detailed honestly, and built to last longer than the fashion that surrounds them.",
+    "cta": "See selected work",
+    "secondary": "Talk to the studio",
+    "cap": "Qasr el-Nil annex, a gallery for a private collection. Completed 2025.",
+    "meta": [
+      { "k": "Studio", "v": "9 architects" },
+      { "k": "Founded", "v": "2009" },
+      { "k": "Built", "v": "46 projects" },
+      { "k": "Based", "v": "Cairo, EG" }
     ]
   },
-  "tagline": "A good building is quiet. It gives you shade at noon, light in the morning, and a room that feels right before you know why.",
-  "how": {
-    "eyebrow": "How it works",
-    "title": "From first sketch to finished building",
+  "approach": {
+    "label": "01 — Approach",
+    "title": "Three things we do not compromise on.",
+    "intro": "Most of what goes wrong in a building is decided long before anyone pours concrete. These are the three habits that keep it from going wrong here.",
+    "items": [
+      { "n": "01", "title": "The site before the sketch", "body": "We spend the first two weeks on the plot, not at the desk. Where the wind comes from, where the afternoon sun lands, what the neighbours actually do at seven in the evening. The plan answers the site, not the other way round." },
+      { "n": "02", "title": "Few materials, used honestly", "body": "One stone, one timber, one plaster, repeated until the building reads as a single gesture. No material pretends to be another, and nothing is added to hide a joint we could have drawn properly." },
+      { "n": "03", "title": "Drawings a builder can build", "body": "Every project leaves this studio as a set of drawings a contractor can price and a site foreman can read. We visit weekly until handover, and we answer the phone in year three." }
+    ]
+  },
+  "work": {
+    "label": "02 — Selected work",
+    "title": "A short list, kept short on purpose.",
+    "note": "Five projects, 2019 — 2025",
+    "indexHead": ["No.", "Project", "Type", "Year", "Location"],
+    "viewLabel": "View project",
+    "items": [
+      { "n": "01", "title": "Bayt el-Hilal", "type": "Courtyard house", "year": "2024", "place": "Alexandria", "blurb": "A family house folded around a single fig tree. Thick walls to the street, one long window to the sea, and a courtyard that does the cooling for free.", "img": "/photos/p1.jpg", "alt": "White concrete house with deep-set balconies" },
+      { "n": "02", "title": "Nile Tower", "type": "Workplace", "year": "2022", "place": "Cairo", "blurb": "Eleven floors of offices over a shaded arcade. The facade steps back twice so the street keeps its light and the top floors keep their view.", "img": "/photos/p2.jpg", "alt": "Dark glass tower seen from street level" },
+      { "n": "03", "title": "Heliopolis Residences", "type": "Housing", "year": "2020", "place": "Cairo", "blurb": "Twenty-four apartments on a plot too narrow for twenty-four apartments. A shared courtyard at the centre, and every flat cross-ventilated through it.", "img": "/photos/p3.jpg", "alt": "Residential tower photographed from below" },
+      { "n": "04", "title": "The Reading Room", "type": "Interior", "year": "2023", "place": "Zamalek", "blurb": "A private library inside a 1930s apartment. One spiral of plaster shelving, daylight from above, and seats for nine readers and no more.", "img": "/photos/p4.jpg", "alt": "White spiral interior with daylight from a skylight" },
+      { "n": "05", "title": "Aswan Cultural Centre", "type": "Public", "year": "2019", "place": "Aswan", "blurb": "A small concert hall and workshop building for a music school. Rammed earth walls, a curved roof, and a shaded court that stays usable in July.", "img": "/photos/p5.jpg", "alt": "Curved building facade against blue sky" }
+    ]
+  },
+  "process": {
+    "label": "03 — Process",
+    "title": "How a building gets made here.",
+    "intro": "Four stages, one fee agreed at the start, and the same two people with you from the first site visit to the final walkthrough.",
     "steps": [
-      {
-        "title": "Listen and measure",
-        "body": "We walk the site with you, study the light and the rules, and agree the brief in writing."
-      },
-      {
-        "title": "Design in stages",
-        "body": "Concept, then developed design, then construction drawings, each shown to you before we move on."
-      },
-      {
-        "title": "Build and check",
-        "body": "We help you choose a builder, then visit the site and check the work as it rises."
-      }
+      { "n": "01", "title": "Site and brief", "dur": "2 — 3 weeks", "body": "We walk the plot with you, measure it, and write down what you actually need. You leave with a short brief you can argue with before anything is drawn." },
+      { "n": "02", "title": "Concept", "dur": "4 — 6 weeks", "body": "Two or three schemes, in plan, section and one physical model. We present the trade-offs plainly, including the cost of each, and you pick one." },
+      { "n": "03", "title": "Detail and permit", "dur": "3 — 5 months", "body": "The chosen scheme becomes a full drawing set: structure, services, finishes, and a schedule a contractor can price line by line. We handle the permit file." },
+      { "n": "04", "title": "On site", "dur": "Through handover", "body": "Weekly site visits, one written report a week, and a single point of contact for the contractor. We stay on until the last door closes properly." }
     ]
   },
-  "collection": {
-    "eyebrow": "Featured projects",
-    "title": "Work from the studio",
-    "sub": "Sample projects. Figures shown are demo figures for this page.",
-    "searchLabel": "Search projects",
-    "searchPlaceholder": "Search by name or place",
-    "filterLabel": "Filter by type",
-    "allLabel": "All",
-    "emptyTitle": "No project matches this search",
-    "emptyBody": "Try a different word or clear the filters to see every project.",
-    "clearFilters": "Clear filters",
-    "viewDetails": "View details",
-    "askAbout": "Ask about this project",
-    "sampleLabel": "Sample project",
-    "items": [
-      {
-        "id": "a1",
-        "category": "House",
-        "icon": "house",
-        "title": "Courtyard house, Zamalek",
-        "location": "Zamalek, Cairo",
-        "meta1": "Residential",
-        "meta2": "Completed 2024",
-        "meta3": "412 m²",
-        "price": "Private house",
-        "tag": "Completed",
-        "desc": "A family house arranged around a shaded courtyard, with bedrooms that catch the morning breeze.",
-        "image": "https://images.pexels.com/photos/1974596/pexels-photo-1974596.jpeg?cs=tinysrgb&dpr=1&w=500"
-      },
-      {
-        "id": "a2",
-        "category": "Workplace",
-        "icon": "buildings",
-        "title": "Riverside studio offices",
-        "location": "Maadi, Cairo",
-        "meta1": "Workplace",
-        "meta2": "Completed 2023",
-        "meta3": "1,280 m²",
-        "price": "Office building",
-        "tag": "Completed",
-        "desc": "Two floors of open studios above a shared ground floor, with deep balconies against the afternoon sun.",
-        "image": "https://images.pexels.com/photos/16631149/pexels-photo-16631149/free-photo-of-windows-and-white-walls-in-building.jpeg?cs=tinysrgb&dpr=1&w=500"
-      },
-      {
-        "id": "a3",
-        "category": "Cultural",
-        "icon": "compass",
-        "title": "The small library",
-        "location": "6th of October City",
-        "meta1": "Cultural",
-        "meta2": "Completed 2024",
-        "meta3": "640 m²",
-        "price": "Public building",
-        "tag": "Completed",
-        "desc": "A neighbourhood library with one long reading room, a garden court and a roof that shades the street.",
-        "image": "https://images.pexels.com/photos/23639035/pexels-photo-23639035/free-photo-of-modern-house-building.jpeg?cs=tinysrgb&dpr=1&w=500"
-      },
-      {
-        "id": "a4",
-        "category": "House",
-        "icon": "house",
-        "title": "Desert edge house",
-        "location": "El Gouna",
-        "meta1": "Residential",
-        "meta2": "In progress",
-        "meta3": "356 m²",
-        "price": "Private house",
-        "tag": "In progress",
-        "desc": "A low house on the desert edge, with thick walls, small west windows and a courtyard open to the sky.",
-        "image": "https://images.pexels.com/photos/6342356/pexels-photo-6342356.jpeg?cs=tinysrgb&dpr=1&w=500"
-      },
-      {
-        "id": "a5",
-        "category": "Workplace",
-        "icon": "buildings",
-        "title": "Workshop and showroom",
-        "location": "New Cairo",
-        "meta1": "Workplace",
-        "meta2": "Completed 2022",
-        "meta3": "930 m²",
-        "price": "Mixed use",
-        "tag": "Completed",
-        "desc": "A furniture workshop with a street showroom, where making and selling share one honest space.",
-        "image": "https://images.pexels.com/photos/20296321/pexels-photo-20296321/free-photo-of-suburban-house-with-a-canal-in-the-foreground.jpeg?cs=tinysrgb&dpr=1&w=500"
-      },
-      {
-        "id": "a6",
-        "category": "Cultural",
-        "icon": "compass",
-        "title": "Gallery in the old town",
-        "location": "Downtown Cairo",
-        "meta1": "Cultural",
-        "meta2": "In progress",
-        "meta3": "510 m²",
-        "price": "Public building",
-        "tag": "In progress",
-        "desc": "A careful conversion of a 1920s hall into a gallery, keeping the old walls and adding light from above.",
-        "image": "https://images.pexels.com/photos/39385164/pexels-photo-39385164/free-photo-of-dynamic-view-of-rotterdam-s-iconic-cube-houses.jpeg?cs=tinysrgb&dpr=1&w=500"
-      }
+  "studio": {
+    "label": "04 — Studio",
+    "title": "Nine people, one long table.",
+    "body1": "The studio sits in a former print works in Garden City: north light, high ceilings, and a model bench that has never been tidy. We keep the team small on purpose, so the person who draws your building is the person who visits it.",
+    "body2": "We take on four to six projects a year. That is not a marketing line; it is the number the nine of us can draw properly and still be on site when it matters.",
+    "cap": "The studio in Garden City, Cairo.",
+    "stats": [
+      { "v": "46", "l": "Projects built" },
+      { "v": "17", "l": "Years in practice" },
+      { "v": "4—6", "l": "Projects a year" }
     ]
   },
-  "people": {
-    "eyebrow": "The studio",
-    "title": "A small studio, on site often",
-    "sub": "Architects, an engineer and a model maker, working on a few projects at a time.",
-    "items": [
-      {
-        "icon": "pencil",
-        "name": "Layla Hassan",
-        "role": "Founding architect",
-        "body": "Layla leads design and has drawn houses and public buildings across Egypt for fifteen years."
-      },
-      {
-        "icon": "users",
-        "name": "Omar Sabry",
-        "role": "Architect",
-        "body": "Omar leads workplace projects and the studio model making, where ideas are tested by hand."
-      },
-      {
-        "icon": "compass",
-        "name": "Mona Adel",
-        "role": "Project architect",
-        "body": "Mona runs site visits and keeps drawings, builders and budgets in agreement."
-      },
-      {
-        "icon": "shield",
-        "name": "Hatem Nour",
-        "role": "Structural engineer",
-        "body": "Hatem checks every structure before it is drawn for construction."
-      }
+  "team": {
+    "label": "05 — People",
+    "title": "Who you will actually work with.",
+    "people": [
+      { "name": "Hana Selim", "role": "Founding partner", "bio": "Trained in Cairo and Delft. Runs the studio, draws the sections, and has never signed off a detail she could not explain in one sentence.", "img": "/photos/t1.jpg" },
+      { "name": "Dalia Mansour", "role": "Associate, interiors", "bio": "Leads interiors and materials. Keeps the studio's sample library and the only opinions about plaster that anyone here trusts.", "img": "/photos/t2.jpg" },
+      { "name": "Omar Zaki", "role": "Technical lead", "bio": "Structure and site. Translates the drawing into something a contractor can build, then stands in the dust to make sure it happened.", "img": "/photos/t3.jpg" }
     ]
   },
   "proof": {
-    "eyebrow": "What clients say",
-    "title": "Clients who live and work in our buildings",
-    "sampleLabel": "Sample testimonial",
-    "items": [
-      {
-        "quote": "The house is cool at noon without air conditioning. The shade was drawn into the plan, not added later.",
-        "name": "Dina El Ashry",
-        "role": "Client, courtyard house"
-      },
-      {
-        "quote": "We saw a model at every stage. By the time we built, there were no surprises left.",
-        "name": "Karim El Tayeb",
-        "role": "Client, studio offices"
-      },
-      {
-        "quote": "They visited the site every week and caught mistakes before they became expensive.",
-        "name": "Sara Mokhtar",
-        "role": "Client, the small library"
-      }
-    ]
+    "label": "Client",
+    "quote": "They found a drainage problem under the courtyard in week two, before it cost us anything. Two years on, they still pick up the phone.",
+    "name": "Sherif Kamel",
+    "role": "Bayt el-Hilal, Alexandria"
   },
-  "pricing": {
-    "eyebrow": "Fees",
-    "title": "How design fees are arranged",
-    "sub": "Fees depend on the size and stage of the project. They are agreed in writing before design starts.",
-    "note": "Demo pricing — all figures are confirmed in writing before work starts. An introductory meeting is free.",
-    "plans": [
-      {
-        "name": "Concept design",
-        "price": "$2,500",
-        "per": "Per project, fixed",
-        "cta": "Discuss a concept",
-        "featured": false,
-        "features": [
-          "Site study and written brief",
-          "Concept sketches and a study model",
-          "A cost range before you commit further"
-        ]
-      },
-      {
-        "name": "Full design",
-        "price": "$8,500",
-        "per": "Per project, staged",
-        "cta": "Discuss full design",
-        "featured": true,
-        "features": [
-          "Concept through construction drawings",
-          "Structure and services coordinated",
-          "Builder tender documents included"
-        ]
-      },
-      {
-        "name": "Design and site",
-        "price": "$14,000",
-        "per": "Per project, staged",
-        "cta": "Discuss design and site",
-        "featured": false,
-        "features": [
-          "Everything in full design",
-          "Regular site visits during construction",
-          "Final check before handover"
-        ]
-      }
-    ]
-  },
-  "faq": {
-    "eyebrow": "Questions",
-    "title": "Questions clients ask before we start",
-    "items": [
-      {
-        "q": "How long does a house design take?",
-        "a": "A typical house takes three to five months from brief to construction drawings, depending on size and approvals."
-      },
-      {
-        "q": "Do you handle building permits?",
-        "a": "Yes. We prepare the permit drawings and follow the file, but the decision and timing sit with the authority."
-      },
-      {
-        "q": "Can you work with our builder?",
-        "a": "Yes. We work with the builder you choose, or introduce builders we have worked with before."
-      },
-      {
-        "q": "What do you need from us to start?",
-        "a": "The site papers, a survey if you have one, and a conversation about how you live and what the budget allows."
-      },
-      {
-        "q": "How are fees calculated?",
-        "a": "Fees depend on the project size and the stages you choose. They are agreed in writing before design starts."
-      },
-      {
-        "q": "Do you design interiors too?",
-        "a": "We design the fixed interiors of our buildings, such as kitchens and joinery, and we work with interior designers for loose furniture."
-      }
-    ]
-  },
-  "form": {
-    "eyebrow": "Start a project",
-    "title": "Tell us about your building",
-    "sub": "A short note is enough. We will reply within two working days and arrange a meeting at the studio or on site.",
-    "name": "Full name",
-    "namePh": "Your full name",
+  "contact": {
+    "label": "06 — Contact",
+    "title": "Tell us about the site.",
+    "body": "A paragraph about the plot, the budget range and when you would like to start is enough. We reply within two working days, and we will say plainly if we are not the right studio for it.",
+    "name": "Your name",
     "email": "Email",
-    "emailPh": "name@example.com",
-    "phone": "Phone",
-    "phonePh": "+20 100 000 0000",
     "type": "Project type",
-    "typePlaceholder": "Choose one",
-    "typeOptions": [
-      "A private house",
-      "A workplace",
-      "A cultural building",
-      "A renovation"
-    ],
-    "message": "Tell us about the site and the building",
-    "messagePh": "Place, size, what it is for",
-    "submit": "Send my project note",
-    "successTitle": "Note received",
-    "successBody": "Thank you. We will reply within two working days.",
-    "sendAnother": "Send another note",
-    "errors": {
-      "required": "This field is required",
-      "email": "Enter an email address in the format name@example.com",
-      "phone": "Enter a phone number with at least 7 digits"
-    },
-    "savedNote": "Requests saved in this browser: {{count}}"
-  },
-  "finalCta": {
-    "title": "Have a site and an idea?",
-    "sub": "Bring both to the studio. We will draw the first sketch together and tell you honestly what it will take.",
-    "cta": "Start a project"
+    "types": ["New house", "Renovation", "Interior", "Public or cultural", "Something else"],
+    "message": "About the site and the project",
+    "messagePlaceholder": "Where it is, roughly what it should cost, and when you would like to be in.",
+    "submit": "Send to the studio",
+    "note": "We read every message ourselves. No newsletter, no CRM.",
+    "successTitle": "Message received.",
+    "successBody": "Hana or Dalia will reply within two working days.",
+    "again": "Send another",
+    "info": [
+      { "k": "Studio", "v": "14 Sharia Kamel el-Nil, Garden City, Cairo" },
+      { "k": "Email", "v": "studio@ateliernorth.eg" },
+      { "k": "Telephone", "v": "+20 2 2735 4410" },
+      { "k": "Hours", "v": "Sunday — Thursday, 9:00 — 18:00" }
+    ]
   },
   "footer": {
-    "about": "Atelier North is a Cairo architecture studio designing houses, workplaces and cultural buildings.",
-    "columns": [
-      {
-        "title": "Explore",
-        "links": [
-          {
-            "label": "Projects",
-            "href": "collection"
-          },
-          {
-            "label": "Why us",
-            "href": "benefits"
-          },
-          {
-            "label": "How it works",
-            "href": "how"
-          },
-          {
-            "label": "Questions",
-            "href": "faq"
-          }
-        ]
-      },
-      {
-        "title": "Studio",
-        "links": [
-          {
-            "label": "The studio",
-            "href": "people"
-          },
-          {
-            "label": "Fees",
-            "href": "pricing"
-          },
-          {
-            "label": "Contact",
-            "href": "contact"
-          },
-          {
-            "label": "Start a project",
-            "href": "contact"
-          }
-        ]
-      }
-    ],
-    "legalTitle": "Legal",
-    "privacy": "Privacy policy",
-    "terms": "Terms of service",
-    "privacyTitle": "Privacy policy",
-    "privacyBody": "We use the details you share only to answer your note. We do not sell your details. You can ask us to delete them at any time.",
-    "termsTitle": "Terms of service",
-    "termsBody": "Projects on this page are samples for demonstration. Fees and timelines are confirmed in writing before any work starts.",
+    "tag": "Architecture and interiors, Cairo. Practising since 2009.",
+    "nav": "Sections",
+    "contact": "Studio",
+    "legal": "Legal",
+    "privacy": "Privacy",
+    "terms": "Terms",
     "rights": "© 2026 Atelier North. All rights reserved.",
-    "backTop": "Back to top"
+    "note": "A demonstration site. Atelier North is not a real practice; the projects, people and numbers are invented, and the photographs are stock."
   },
   "cookie": {
-    "text": "We use a small cookie to remember your language choice and your saved requests.",
-    "accept": "Accept",
-    "decline": "Decline"
+    "text": "This site stores one small preference on your device: the language you chose. Nothing else, and nothing shared.",
+    "accept": "Understood",
+    "more": "Privacy"
   },
-  "notFound": {
-    "title": "This page does not exist",
-    "body": "The link you followed may be out of date. Go back to the home page and start again.",
-    "back": "Back to home"
-  },
-  "misc": {
-    "skip": "Skip to content",
-    "close": "Close"
+  "legal": {
+    "close": "Close",
+    "privacy": {
+      "title": "Privacy",
+      "body": [
+        "This is a demonstration website. The enquiry form does not send anything anywhere: it validates your input in the browser and shows a confirmation.",
+        "Two values are stored in your browser's local storage: the language you selected and whether you dismissed the notice at the bottom of the page. They never leave your device.",
+        "No analytics, advertising or third-party tracking scripts are loaded. The only external request is to Google Fonts for the typefaces.",
+        "If this were a real practice, enquiries would be kept for as long as the project conversation continued and deleted on request."
+      ]
+    },
+    "terms": {
+      "title": "Terms",
+      "body": [
+        "The projects, people, prices and statistics shown on this site are invented for demonstration. Nothing here is an offer, a quotation or professional advice.",
+        "Photographs are licensed stock images and do not depict the projects described.",
+        "The text, layout and code of this page may be reused for demonstration purposes. The Atelier North name is fictional."
+      ]
+    }
   }
 }
